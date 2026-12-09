@@ -16,45 +16,105 @@ decision only they can make and they are away from the desk.
 **Do not use it when a paragraph would do.** A brief costs ~40 seconds to render and a
 minute of their attention. If the answer fits in three sentences, write three sentences.
 
-## The four shapes
+## Who is listening
 
-Set `kind` to whichever fits; it governs how you structure the deck.
+An expert in the domain who was **not here for this session**. They are listening,
+always with the audio on, on a phone, between other things. They may look away for a
+few seconds and look back. Two consequences drive everything below:
 
-| `kind` | Structure |
+- **They know the field, not your session.** Never explain a standard domain term.
+  Always replace the labels you picked up while working.
+- **Speech is gone once heard.** The screen is where things persist, so it carries
+  what they would otherwise have to hold in memory: structure, comparisons, exact
+  numbers.
+
+The evidence behind these rules is in `docs/research/briefing-evidence.md` at the
+plugin root.
+
+## The shape: bottom line first, actions last
+
+Whatever the `kind`:
+
+- **The first slide is the bottom line.** The outcome in one sentence, how sure you
+  are, and whether a decision is needed.
+- **The last slide is the handover.** The bottom line again, what happens next, and
+  any "if this, then that" contingencies. For a `decision` brief, end with the
+  question, phrased so it can be answered in a word.
+
+Set `kind` to whichever fits; it governs the middle.
+
+| `kind` | Middle |
 |---|---|
-| `recap` | What the problem was -> what you changed -> what broke -> where you are stuck |
-| `results` | What was run -> what the plots show -> the anomaly -> what it means |
-| `concept` | The thing being explained -> how it works -> why it is built that way |
-| `decision` | The situation -> the options with trade-offs -> your recommendation -> **the explicit question** |
+| `recap` | What you changed -> what you verified and what you did not -> where you are stuck |
+| `results` | What was run -> what it shows -> the anomaly -> what was not checked |
+| `concept` | One concrete case -> how it works in general -> why it is built that way |
+| `decision` | The situation -> the options with trade-offs -> your recommendation |
+
+**Say what you did not verify.** A smooth narrated brief makes its listener more
+confident whether or not it is right, so it must make checking cheap. Say what was
+tested against what. Say what was *not* tested. Give one check they can run
+themselves. Give uncertainty as counts ("twelve of twelve cases pass; three-D meshes
+untested"), not hedges ("probably fine").
+
+**Cut what does not change the conclusion.** The path you took, and the mistakes on
+the way, earn a slide only if they change what the listener should do.
 
 ## Writing the narration
 
 Narration is written **for the ear**, not the eye.
 
-- Short sentences. One idea each.
-- **Speak numbers rather than expecting them to be read off an axis.** "The ninety-ninth
-  percentile crosses eight hundred milliseconds at twenty past two" beats a slide where
-  they must squint at a tick label.
-  This is the core technique: the voice carries precision, which frees the visual to
-  carry only shape. It is what makes phone-sized figures work at all.
-- Never "as you can see" - they may be in read mode with no audio.
+- **No labels from your session.** Plan-item IDs (P1, E3, D5), task and pull-request
+  numbers, function and file names, and abbreviations you coined or read in a plan
+  all force the listener to stop and recall what you mean while the audio runs on.
+  Say what the thing *is*: "the packaging step", not "P1"; "the new outputs call",
+  not "StepPP". This is the most common failure, and you will not notice it. After
+  hours of work your own labels feel like shared vocabulary.
+- **Declare real daily vocabulary in `vocabulary`.** The renderer flags every
+  abbreviation and identifier in narration and titles. If the listener genuinely uses
+  a term daily (`"FSI"`, `"CFD"`), list it in the deck's `vocabulary` and it is
+  accepted. Otherwise, reword.
+- **Round numbers aloud; put exact ones on screen.** "About twice as slow" in the
+  voice, and `412 → 838 ms` on the slide. A number heard once is gone; a number on
+  screen stays while the voice explains it.
+- **Name the subject on every slide.** Never open a slide with "It", "This" or
+  "They" pointing back to the previous slide, and never "as I said". Someone who
+  glanced away must be able to pick up from this slide alone.
+- Never "as you can see": name the thing instead ("the orange trace, the cache miss
+  rate, climbs first").
+- Short sentences, one idea each. Speak to them ("you'll want to check…").
 - Spell out units and symbols the way you would say them aloud.
-- Target 90 seconds to 3 minutes total. Hard stop at 4.
+- **Length:** about 20–45 seconds per slide, roughly 50–110 words. The whole brief
+  takes 90 seconds to 3 minutes, with a hard stop at 4 (6 for `concept`). If it will
+  not fit, the brief is doing two jobs: split it.
 
 See `references/narration-style.md` for worked before/after examples of each rule.
 
 ## Visuals
+
+**The screen shows what the voice is describing. It never paraphrases it.** The
+audio is always playing, so on-screen sentences compete with it: the listener reads
+instead of listening. A bullet list that restates the narration adds nothing. Show
+instead the diagram the voice walks through, the chart whose comparison it makes, or
+the table of options it weighs. Put the exact numbers there too.
+
+**Each slide title is a short claim, about ten words.** "The FSI code only builds
+inside the test suite", not "Where the FSI code lives today". It is what a listener
+who glances back reads first, so it should hand them the point.
 
 One idea per slide. Slide *count* is nearly free (the fixed chrome is about 11 KB, and
 each extra slide adds roughly 0.2 KB of markup); only narration *length* costs, at
 roughly 8 KB of artifact per second. **Prefer more, shorter slides over fewer dense
 ones** - it suits a phone better anyway.
 
-- `markdown` for statements and short bullets. Under 40 words on screen.
+- `markdown` for labels, exact numbers and short comparison lists. At most 20 words:
+  fragments that anchor the narration, never sentences that repeat it.
 - `mermaid` for flow, sequence and architecture. Rendered natively by the Artifact
   runtime - no library, no bytes.
 - `svg` for charts you author from numbers you hold. Keep `font-size` at or above
-  `0.022 x viewBox width` or it will be unreadable on a phone.
+  `0.022 x viewBox width` or it will be unreadable on a phone. One chart makes one
+  comparison: put the values on a common axis (bars or dots, not pies or areas),
+  label the series directly instead of using a legend, colour the series that
+  matters and grey the rest, and show at most about four series.
 - `image` for captured figures.
 
 ### Capturing figures
@@ -106,3 +166,7 @@ uv run --directory "<plugin-root>" --with edge-tts --with pillow python -m tools
    decision needed - not "brief ready".
 
 Read any warnings the renderer prints. They name the slide and the measured value.
+The listener-load warnings flag session labels, narration over budget, slides that
+open by pointing back, long titles and wordy text. They are produced before any
+speech is synthesised, so iterate with `--no-audio` until they are gone, or until
+each one that is left is a deliberate choice.

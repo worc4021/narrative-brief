@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from tools.deck import Deck, DeckError, load_deck
+from tools.lint import lint_deck
 from tools.plates import AssetStore
 from tools.visuals import MAX_WORDS_PER_SLIDE, Rendered, esc, render_visual, word_count
 
@@ -68,7 +69,8 @@ def build(
     store = assets or AssetStore()
     warnings: list[str] = []
 
-    # --- Phase 1: visuals and legibility. No TTS spend yet. -------------------
+    # --- Phase 1: listener load, visuals and legibility. No TTS spend yet. ----
+    warnings.extend(lint_deck(deck))
     fragments: list[str] = []
     for i, slide in enumerate(deck.slides):
         try:

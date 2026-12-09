@@ -37,6 +37,9 @@ class Deck:
     kind: str
     slides: tuple[Slide, ...]
     voice: str = DEFAULT_VOICE
+    # Abbreviations the listener uses daily. Everything else that looks like a
+    # label (P1, ll_emit, FSI) is flagged by tools.lint before any TTS is spent.
+    vocabulary: tuple[str, ...] = ()
 
 
 def _text(data: dict, key: str, path: str) -> str:
@@ -83,6 +86,12 @@ def load_deck(data: dict) -> Deck:
     if not isinstance(voice, str) or not voice.strip():
         raise DeckError("voice must be a non-empty string")
 
+    vocabulary = data.get("vocabulary", [])
+    if not isinstance(vocabulary, list) or not all(
+        isinstance(term, str) and term.strip() for term in vocabulary
+    ):
+        raise DeckError("vocabulary must be a list of non-empty strings")
+
     raw_slides = data.get("slides")
     if not isinstance(raw_slides, list) or not raw_slides:
         raise DeckError("slides must be a list with at least one slide")
@@ -106,4 +115,5 @@ def load_deck(data: dict) -> Deck:
         kind=kind,
         slides=tuple(slides),
         voice=voice.strip(),
+        vocabulary=tuple(term.strip() for term in vocabulary),
     )
