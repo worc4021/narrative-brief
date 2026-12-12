@@ -112,6 +112,66 @@ def test_wordy_markdown_visual_warns_below_the_general_cap():
     assert any("26 words" in w for w in out)
 
 
+# --- hollow phrasing -------------------------------------------------------
+
+@pytest.mark.parametrize("narration", [
+    "Here is the bottom line. The solver converged.",
+    "Here's what the branch adds to CI time.",
+    "To sum up: the solver converged.",
+    "To hand over. The solver converged.",
+    "In summary, the solver converged.",
+])
+def test_announcer_openers_are_flagged_on_any_slide(narration):
+    out = lint_deck(deck(slide(narration)))
+    assert any("slide 1" in w and "announces" in w for w in out)
+
+
+def test_bottom_line_is_flagged_mid_narration():
+    out = lint_deck(deck(slide("The solver converged, and that is the bottom line.")))
+    assert any("bottom line" in w for w in out)
+
+
+def test_announcer_mid_sentence_is_not_flagged():
+    out = lint_deck(deck(slide("The fix is here: the expiry setting.")))
+    assert out == ()
+
+
+def test_repeated_three_word_opener_names_the_slides():
+    out = lint_deck(deck(
+        slide("The solver converged on the coarse mesh."),
+        slide("The mesh was refined twice."),
+        slide("The solver converged on the fine mesh too."),
+    ))
+    repeated = [w for w in out if "opens the same way" in w]
+    assert len(repeated) == 1 and "slides 1, 3" in repeated[0]
+
+
+def test_distinct_openers_are_silent():
+    out = lint_deck(deck(
+        slide("Lift settles on the medium mesh."),
+        slide("Drag is still falling."),
+    ))
+    assert out == ()
+
+
+@pytest.mark.parametrize("hedge", ["fairly sure", "pretty confident", "probably", "I think"])
+def test_confidence_adverbs_are_flagged(hedge):
+    out = lint_deck(deck(slide(f"The cause is {hedge} the cache expiry.")))
+    assert any("confidence" in w and hedge.lower() in w for w in out)
+
+
+def test_worked_examples_in_the_schema_reference_are_lint_clean():
+    import json
+    import pathlib
+    import re
+
+    text = (pathlib.Path(__file__).parents[1] / "skills/brief/references/deck-schema.md").read_text(encoding="utf-8")
+    examples = re.findall(r"```json\n(.*?)\n```", text, re.S)
+    assert len(examples) >= 2
+    for example in examples:
+        assert lint_deck(load_deck(json.loads(example))) == ()
+
+
 # --- schema and wiring ----------------------------------------------------
 
 def test_vocabulary_must_be_a_list_of_strings():

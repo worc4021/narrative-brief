@@ -31,15 +31,18 @@ few seconds and look back. Two consequences drive everything below:
 The evidence behind these rules is in `docs/research/briefing-evidence.md` at the
 plugin root.
 
-## The shape: bottom line first, actions last
+## The shape: main point first, actions last
 
 Whatever the `kind`:
 
-- **The first slide is the bottom line.** The outcome in one sentence, how sure you
-  are, and whether a decision is needed.
-- **The last slide is the handover.** The bottom line again, what happens next, and
-  any "if this, then that" contingencies. For a `decision` brief, end with the
-  question, phrased so it can be answered in a word.
+- **The first slide states the outcome.** In one sentence, followed by what it rests
+  on and whether a decision is needed. Its first words *are* the outcome: never
+  announce it ("Here is the bottom line", "In short"). The position and the title
+  already tell the listener this is the main point.
+- **The last slide closes the loop.** The outcome again, what happens next, and any
+  "if this, then that" contingencies. For a `decision` brief, end with the question,
+  phrased so it can be answered in a word. Do not label it ("To sum up", "To hand
+  over"): say the next step.
 
 Set `kind` to whichever fits; it governs the middle.
 
@@ -79,6 +82,13 @@ Narration is written **for the ear**, not the eye.
 - **Name the subject on every slide.** Never open a slide with "It", "This" or
   "They" pointing back to the previous slide, and never "as I said". Someone who
   glanced away must be able to pick up from this slide alone.
+- **Open every slide with its content.** No sentence that announces what the slide
+  is ("Here is what I have not verified", "To sum up"). Structure words help only
+  when they carry content: "Two causes. The first is the pool…" helps; "Here is the
+  next point" does not. No two slides should start with the same words. Phrasing
+  repeated across briefs makes them sound like a template.
+- **Confidence as what was checked, not as an adverb.** "Reproduced twice locally,
+  not tried on production", not "I am fairly sure".
 - Never "as you can see": name the thing instead ("the orange trace, the cache miss
   rate, climbs first").
 - Short sentences, one idea each. Speak to them ("you'll want to check…").
@@ -167,6 +177,7 @@ uv run --directory "<plugin-root>" --with edge-tts --with pillow python -m tools
 
 Read any warnings the renderer prints. They name the slide and the measured value.
 The listener-load warnings flag session labels, narration over budget, slides that
-open by pointing back, long titles and wordy text. They are produced before any
+open by pointing back or by announcing themselves, slides that open the same way,
+confidence adverbs, long titles and wordy text. They are produced before any
 speech is synthesised, so iterate with `--no-audio` until they are gone, or until
 each one that is left is a deliberate choice.
