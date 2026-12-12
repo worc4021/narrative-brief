@@ -389,3 +389,100 @@ check an automated lint or a reviewer could apply.
 | 12 | **One concrete case before the aggregate** | Reviewer check | Worked examples g = 0.48 |
 | 13 | **Conversational second person**, about 150 wpm, with a speed control | — | Personalisation g = 0.30–0.54; Rodero 2016 |
 | 14 | *Optional:* one prediction question before the key result ("Would you expect the coarse mesh to be the bottleneck?") | — | Szpunar 2013; Carpenter & Toftness 2017 (modest) |
+
+## 5. Addendum (2026-12-12): hollow phrases and repeated openers
+
+### 5.1 The problem, measured
+
+The complaint: every brief opens with the same sentence, "Here is the bottom line."
+An audit of the 30 `deck.json` files in session scratchpads shows that the 0.2.0
+release on 9 Dec caused it.
+
+| Decks | Slide 1 opens "Here is the bottom line." | Last slide opens "To hand over" / "To sum up" |
+|---|---:|---:|
+| Before 9 Dec (14 with slides) | 0 | 0 |
+| From 9 Dec (12) | **12** | 6 |
+
+The source is a single sentence. The worked example in `references/deck-schema.md`
+is the only complete deck the agent sees, and its first narration begins "Here is the
+bottom line." SKILL.md's heading "bottom line first" and the rule "the last slide is
+the handover" reinforce it. Language models copy the surface form of their
+demonstrations, not only their structure. The style of a demonstration carries over
+even without an instruction to imitate it (see the in-context-learning survey work,
+e.g. arXiv 2404.07546). One example therefore produces one opener, every time.
+
+Other role announcements follow the same pattern: "Here is what I have not
+verified.", "Here is what the branch adds to CI time…", "Here is the order I would
+propose.", "To hand over:".
+
+### 5.2 What the evidence says
+
+**Signals help only when they carry content.** The distinction that matters is not
+"signposting or none" but what the signal says.
+
+- Spoken signals that expose the *structure of the content* (preview summaries,
+  "the second cause is…", headings) improved problem-solving transfer in all three of
+  Mautone & Mayer's experiments, including spoken-only and narrated-animation
+  versions (2001, *J. Educ. Psychol.* 93:377) [v].
+- In lectures, **macro-markers** (explicit statements of how the information is
+  organised and where the major transitions are) improved recall. Low-level
+  **micro-markers** ("well", "so", "now") did not (Chaudron & Richards 1986,
+  *Applied Linguistics* 7:113) [v]. A later study of an authentic lecture found that
+  naturally occurring micro-markers did help L2 listeners (Flowerdew & Tauroza
+  1995) [m], so the effect is not settled.
+- "Here is the bottom line" is neither. It names the *slide's role*, not its
+  content. Its position (slide 1) and the claim title already say that it is the
+  main point, so it repeats what the listener already knows and costs about two
+  seconds of audio each time. A content-bearing version names the content: "Two
+  things changed since Friday", "The fix is a setting, not code".
+
+**Classic style: present the subject, not the act of presenting.** Pinker (*The
+Sense of Style*, 2014) [m] and Hyland's work on metadiscourse [m] separate discourse
+that guides the reader through the content from discourse about the text itself
+("In this section I will…"). Writing guides treat the second as filler. It is
+expert guidance, not experiment.
+
+**Fewer words get more response.** Rogers & Lasky-Fink sent 7,002 school-district
+leaders a survey request. Cutting five sentences from a 127-word email raised the
+response rate from 2.7 % to 4.8 %. Readers also judged the shorter request as less
+effort (*Writing for Busy Readers*, 2023; reported by the authors) [v, secondary].
+It is one field experiment on one population, but it is the rare field test of
+concision.
+
+**Needless verbal complexity lowers how competent the author seems.** Oppenheimer
+(2006, *Appl. Cogn. Psychol.* 20:139) [v] found this, mediated by processing fluency.
+The finding is about long words, not stock phrases. The mechanism (text that is
+harder to process is judged more harshly) is the relevant link.
+
+**Formulaic phrasing reads as machine-written, and that perception costs trust.**
+Readers cannot reliably tell LLM text from human text. Their *belief* that a text is
+LLM-written still lowers their ratings of its quality and trustworthiness (arXiv
+2601.15556, 2026) [v, preprint]. No controlled study isolates stock phrases as the
+cause. A phrase the listener hears at the start of every brief is the cue most
+likely to trigger that belief: repetition across briefs is exactly what makes a
+phrase recognisable as a template.
+
+**Verbal confidence words are read inconsistently.** Kent's CIA memo found readers
+spread "serious possibility" from 20 % to 80 % (1964) [v]. Readers of IPCC
+probability terms deviated from the intended ranges even with the guidelines in
+front of them (Budescu et al. 2009) [v]. This extends §3.8: "I am fairly sure why",
+from the same worked example, is a hedge. "Reproduced twice locally; not tried on
+production" is the countable version.
+
+**BLUF is about order, not wording.** AR 25-50 puts it as "state purpose and main
+point up front" [v, via course material]. The regulation asks for the bottom line in
+the first sentence. It does not ask for those words.
+
+### 5.3 Rules that follow
+
+| # | Rule | Check |
+|---|---|---|
+| 15 | **The first sentence of a slide is content, never an announcement of what the slide is.** No "Here is the bottom line / what / where", "To sum up", "To hand over", "Let me walk you through", "The key takeaway is". Slide 1 starts with the outcome itself | Renderer flags narration that opens with a stock announcer |
+| 16 | **Structure signals must name content.** "Two causes. The first is the pool…" is a macro-marker and helps. "Here is the next point" is not | Reviewer check |
+| 17 | **Vary the worked examples.** Any example deck must open each slide differently and never with an announcer. Give two or more examples of different `kind`s, so no single surface form is copied | Review of `deck-schema.md` and `narration-style.md` |
+| 18 | **No two slides in a deck open with the same three words** | Renderer flags repeated three-word openers |
+| 19 | **Confidence as counts or conditions, not adverbs.** "Fairly sure", "pretty confident", "likely" become what was checked and what was not | Renderer flags confidence adverbs in narration |
+
+Rules 15, 18 and 19 are mechanical, which matters for the reason given in §3.6:
+telling the agent to avoid a phrase works less well than flagging it. Rule 17 fixes
+the cause. Rules 15 and 18 catch the next phrase that takes its place.

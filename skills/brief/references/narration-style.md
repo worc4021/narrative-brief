@@ -1,8 +1,8 @@
 # Writing narration for the ear
 
 The listener cannot re-read a sentence and may be walking. They always hear the
-audio, but they may glance away and back. Six rules, each with a before and after.
-The first is taken from a real brief.
+audio, but they may glance away and back. Seven rules, each with a before and after.
+The first and the last are taken from real briefs.
 
 ## 1. Replace your session's labels
 
@@ -93,6 +93,26 @@ length costs.
 >    both started right after the cache change went out."
 > 3. *The fix is configuration, not code.* "Both failures trace to the expiry policy,
 >    not the handler. The fix is a setting, not a code change."
+
+## 7. Start with the point, not an announcement of it
+
+Every brief from 9 to 12 December opened with the same sentence. It named the
+slide's role and said nothing about its content. Heard in every brief, it marks the
+brief as a template.
+
+> **Before (slide 1):** "Here is the bottom line. The FSI coupling code no longer
+> lives inside the test suite. It is a module of the LL library now…"
+>
+> **After (slide 1):** "The FSI coupling code no longer lives inside the test suite.
+> It is a module of the LL library now…"
+
+Nothing is lost when the announcement goes; the outcome simply arrives two seconds
+earlier.
+
+The same goes for the last slide ("To hand over:", "To sum up:") and for any slide
+that opens "Here is what…". Say the thing. A structure signal earns its place only
+when it carries content: "Two things are untested: three-dimensional meshes and the
+coarse time step" previews the slide; "Here is what I have not verified" does not.
 
 ## Length
 
